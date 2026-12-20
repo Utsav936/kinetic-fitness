@@ -25,7 +25,7 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - name: Prepare Android SDK (pre-installed)
+      - name: Prepare Android SDK (API 37)
         run: |
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           echo "Using ANDROID_HOME=$SDK_ROOT"
@@ -39,7 +39,15 @@ jobs:
           fi
           echo "Using sdkmanager=$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" "platforms;android-37" "platform-tools"
+          echo "Installed platforms:"
+          ls -la "$SDK_ROOT/platforms" || true
+          if [ ! -d "$SDK_ROOT/platforms/android-37" ] && [ ! -d "$SDK_ROOT/platforms/android-37.0" ]; then
+            "$SDKMANAGER" "platforms;android-37.0" "platform-tools" || "$SDKMANAGER" "platforms;android-37" "platform-tools"
+          fi
+          if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
+            ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37"
+            echo "Created symlink: android-37 -> android-37.0"
+          fi
 
       - name: Install dependencies & build web bundle
         run: |
